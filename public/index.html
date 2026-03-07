@@ -30,7 +30,7 @@
 <option value="3">Networking</option>
 </select>
 
-<button class="btn btn-primary">Register</button>
+<button id="submitBtn" class="btn btn-primary">Register</button>
 
 </form>
 
@@ -50,6 +50,7 @@ const supabaseClient = createClient(
 )
 
 const form = document.getElementById("form")
+const submitBtn = document.getElementById("submitBtn")
 
 let editId = null
 
@@ -86,7 +87,9 @@ subject_id: subject_id
 .eq("id", editId)
 
 error = response.error
+
 editId = null
+submitBtn.textContent = "Register"
 
 }
 
@@ -155,6 +158,8 @@ editId = id
 
 document.getElementById("student").value = student_id
 document.getElementById("subject").value = subject_id
+
+submitBtn.textContent = "Update"
 
 }
 
