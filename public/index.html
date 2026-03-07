@@ -12,6 +12,8 @@
 
 <body class="container mt-5">
 
+<h1 class="mb-4 text-primary">Hosting of Dynamic Website</h1>
+
 <h2>Register Subject</h2>
 
 <form id="form">
@@ -36,7 +38,7 @@
 
 <h3>Registered Subjects</h3>
 
-<ul id="list"></ul>
+<ul id="list" class="list-group"></ul>
 
 <script>
 
@@ -49,6 +51,8 @@ const supabaseClient = createClient(
 
 const form = document.getElementById("form")
 
+let editId = null
+
 form.addEventListener("submit", async (e)=>{
 
 e.preventDefault()
@@ -56,7 +60,11 @@ e.preventDefault()
 const student_id = document.getElementById("student").value
 const subject_id = document.getElementById("subject").value
 
-const { error } = await supabaseClient
+let error
+
+if(editId === null){
+
+const response = await supabaseClient
 .from("registrations")
 .insert([
 {
@@ -65,11 +73,30 @@ subject_id: subject_id
 }
 ])
 
+error = response.error
+
+}else{
+
+const response = await supabaseClient
+.from("registrations")
+.update({
+student_id: student_id,
+subject_id: subject_id
+})
+.eq("id", editId)
+
+error = response.error
+editId = null
+
+}
+
 if(error){
-console.log("Insert Error:", error)
-alert("Failed to register")
+console.log("Database Error:", error)
+alert("Operation failed")
 return
 }
+
+form.reset()
 
 loadData()
 
@@ -102,9 +129,52 @@ if(item.subject_id == 1) subjectName="Mathematics"
 if(item.subject_id == 2) subjectName="Programming"
 if(item.subject_id == 3) subjectName="Networking"
 
-list.innerHTML += `<li>${studentName} - ${subjectName}</li>`
+list.innerHTML += `
+<li class="list-group-item d-flex justify-content-between align-items-center">
+
+<span>${studentName} - ${subjectName}</span>
+
+<div>
+
+<button onclick="editData(${item.id},${item.student_id},${item.subject_id})" class="btn btn-sm btn-warning">Edit</button>
+
+<button onclick="deleteData(${item.id})" class="btn btn-sm btn-danger">Delete</button>
+
+</div>
+
+</li>
+`
 
 })
+
+}
+
+function editData(id, student_id, subject_id){
+
+editId = id
+
+document.getElementById("student").value = student_id
+document.getElementById("subject").value = subject_id
+
+}
+
+async function deleteData(id){
+
+const confirmDelete = confirm("Are you sure you want to delete this record?")
+
+if(!confirmDelete) return
+
+const { error } = await supabaseClient
+.from("registrations")
+.delete()
+.eq("id", id)
+
+if(error){
+console.log("Delete Error:", error)
+return
+}
+
+loadData()
 
 }
 
